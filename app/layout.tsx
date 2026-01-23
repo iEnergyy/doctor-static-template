@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { Inter, Playfair_Display } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { LenisProvider } from '@/components/lenis-provider'
+import { SidebarProvider } from '@/components/ui/sidebar'
 import './globals.css'
 
 const _inter = Inter({ subsets: ["latin"] });
@@ -39,9 +40,11 @@ export default function RootLayout({
   return (
     <html lang="es">
       <body className={`font-sans antialiased`}>
-        <LenisProvider>
-          {children}
-        </LenisProvider>
+        <SidebarProvider>
+          <LenisProvider>
+            {children}
+          </LenisProvider>
+        </SidebarProvider>
         <Analytics />
       </body>
     </html>

@@ -3,9 +3,11 @@
 import { MessageCircle } from "lucide-react"
 import { gsap } from "gsap"
 import { useEffect, useRef } from "react"
+import { useSidebar } from "@/components/ui/sidebar"
 
 export function WhatsAppButton() {
   const buttonRef = useRef<HTMLAnchorElement>(null)
+  const { openMobile, isMobile } = useSidebar()
 
   useEffect(() => {
     if (!buttonRef.current) return
@@ -36,6 +38,11 @@ export function WhatsAppButton() {
       button.removeEventListener("mouseleave", handleMouseLeave)
     }
   }, [])
+
+  // Hide WhatsApp button when sidebar is open on mobile
+  if (isMobile && openMobile) {
+    return null
+  }
 
   return (
     <a
