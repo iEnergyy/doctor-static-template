@@ -1,17 +1,39 @@
+"use client"
+
+import { useEffect, useRef } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
-import { Award, GraduationCap, Heart } from "lucide-react"
+import { Award, GraduationCap, Brain } from "lucide-react"
+import { fadeIn, staggerFadeIn } from "@/lib/animations"
 
 const stats = [
-  { label: "Years Experience", value: "15+", icon: Award },
-  { label: "Patients Treated", value: "10,000+", icon: Heart },
-  { label: "Board Certifications", value: "3", icon: GraduationCap },
+  { label: "Años de Experiencia", value: "15+", icon: Award },
+  { label: "Pacientes Atendidos", value: "10,000+", icon: Brain },
+  { label: "Especialidades", value: "6", icon: GraduationCap },
 ]
 
 export function Hero() {
+  const heroRef = useRef<HTMLElement>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
+  const subtitleRef = useRef<HTMLParagraphElement>(null)
+  const buttonsRef = useRef<HTMLDivElement>(null)
+  const statsRef = useRef<HTMLDivElement>(null)
+  const imageRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!heroRef.current) return
+
+    // Animate elements on mount
+    fadeIn(titleRef.current, { delay: 0.2, y: 50 })
+    fadeIn(subtitleRef.current, { delay: 0.4, y: 30 })
+    fadeIn(buttonsRef.current, { delay: 0.6, y: 30 })
+    staggerFadeIn(statsRef.current?.children, { delay: 0.8, stagger: 0.1, y: 30 })
+    fadeIn(imageRef.current, { delay: 0.3, y: 50 })
+  }, [])
+
   return (
-    <section className="relative pt-32 pb-20 lg:pt-40 lg:pb-32 overflow-hidden">
+    <section ref={heroRef} className="relative pt-32 pb-20 lg:pt-40 lg:pb-32 overflow-hidden">
       {/* Subtle background pattern */}
       <div className="absolute inset-0 -z-10">
         <div className="absolute top-0 right-0 w-1/2 h-full bg-secondary/50 rounded-bl-[100px]" />
@@ -22,29 +44,29 @@ export function Hero() {
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           <div className="max-w-2xl">
             <p className="text-sm font-medium text-primary uppercase tracking-wider mb-4">
-              Board Certified Cardiologist
+              Psicóloga Clínica Certificada
             </p>
-            <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold text-foreground leading-tight text-balance">
-              Your Heart Deserves Expert Care
+            <h1 ref={titleRef} className="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold text-foreground leading-tight text-balance">
+              Tu Bienestar Mental Merece Atención Experta
             </h1>
-            <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
-              Dr. Sarah Mitchell combines cutting-edge cardiovascular medicine with compassionate, 
-              patient-centered care. With over 15 years of experience and thousands of successful 
-              treatments, your heart health is in the best hands.
+            <p ref={subtitleRef} className="mt-6 text-lg text-muted-foreground leading-relaxed">
+              La Dra. María González combina las últimas técnicas en psicología clínica con un enfoque 
+              compasivo y centrado en el paciente. Con más de 15 años de experiencia y miles de tratamientos 
+              exitosos, tu salud mental está en las mejores manos.
             </p>
-            <div className="mt-8 flex flex-col sm:flex-row gap-4">
+            <div ref={buttonsRef} className="mt-8 flex flex-col sm:flex-row gap-4">
               <Button size="lg" asChild className="text-base">
-                <Link href="/book">Book an Appointment</Link>
+                <Link href="/book">Reservar una Cita</Link>
               </Button>
               <Button size="lg" variant="outline" asChild className="text-base bg-transparent">
                 <a href="https://wa.me/1234567890" target="_blank" rel="noopener noreferrer">
-                  Message on WhatsApp
+                  Mensaje por WhatsApp
                 </a>
               </Button>
             </div>
             
             {/* Stats */}
-            <div className="mt-12 grid grid-cols-3 gap-6">
+            <div ref={statsRef} className="mt-12 grid grid-cols-3 gap-6">
               {stats.map((stat) => (
                 <div key={stat.label} className="text-center sm:text-left">
                   <div className="flex items-center justify-center sm:justify-start gap-2 mb-1">
@@ -60,11 +82,11 @@ export function Hero() {
           </div>
 
           {/* Doctor Portrait */}
-          <div className="relative hidden lg:block">
+          <div ref={imageRef} className="relative hidden lg:block">
             <div className="relative w-full aspect-[4/5] rounded-2xl overflow-hidden shadow-2xl">
               <Image
                 src="/doctor-portrait.jpg"
-                alt="Dr. Sarah Mitchell, Board Certified Cardiologist"
+                alt="Dra. María González, Psicóloga Clínica Certificada"
                 fill
                 className="object-cover"
                 priority

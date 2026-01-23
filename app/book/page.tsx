@@ -1,8 +1,7 @@
 "use client"
 
 import React from "react"
-
-import { useState } from "react"
+import { useState, useEffect, useRef } from "react"
 import Link from "next/link"
 import { ArrowLeft, Calendar, Clock, MapPin, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -10,32 +9,64 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { fadeIn, staggerFadeIn } from "@/lib/animations"
+import { gsap } from "gsap"
 
 const locations = [
-  { id: "downtown", name: "Downtown Medical Center", address: "450 Park Avenue, Suite 800" },
-  { id: "westside", name: "Westside Heart Clinic", address: "125 West 72nd Street" },
-  { id: "brooklyn", name: "Brooklyn Cardiac Care", address: "789 Atlantic Avenue, Floor 3" },
+  { id: "centro", name: "Centro de Psicología Madrid Centro", address: "Calle Gran Vía, 45, Planta 3" },
+  { id: "salamanca", name: "Clínica Salamanca", address: "Calle Serrano, 125" },
+  { id: "chamberi", name: "Consultorio Chamberí", address: "Avenida de América, 28, 2º B" },
 ]
 
 const services = [
-  "Comprehensive Heart Evaluation",
-  "ECG & Stress Testing",
-  "Cardiac Imaging",
-  "Preventive Cardiology Consultation",
-  "Arrhythmia Management",
-  "Heart Failure Follow-up",
-  "Second Opinion",
+  "Evaluación Psicológica Integral",
+  "Terapia Individual",
+  "Terapia de Pareja",
+  "Terapia Familiar",
+  "Terapia Cognitivo-Conductual (TCC)",
+  "Manejo de Ansiedad y Estrés",
+  "Segunda Opinión",
 ]
 
 const timeSlots = [
-  "9:00 AM", "9:30 AM", "10:00 AM", "10:30 AM", "11:00 AM", "11:30 AM",
-  "2:00 PM", "2:30 PM", "3:00 PM", "3:30 PM", "4:00 PM", "4:30 PM",
+  "9:00", "9:30", "10:00", "10:30", "11:00", "11:30",
+  "14:00", "14:30", "15:00", "15:30", "16:00", "16:30",
 ]
 
 export default function BookingPage() {
   const [submitted, setSubmitted] = useState(false)
   const [selectedDate, setSelectedDate] = useState("")
   const [selectedTime, setSelectedTime] = useState("")
+  const leftColumnRef = useRef<HTMLDivElement>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+
+  useEffect(() => {
+    fadeIn(leftColumnRef.current, { delay: 0.2, y: 30 })
+    fadeIn(formRef.current, { delay: 0.4, y: 30 })
+
+    // Add focus animations to form fields
+    const inputs = formRef.current?.querySelectorAll("input, textarea, select")
+    if (inputs) {
+      inputs.forEach((input) => {
+        const handleFocus = () => {
+          gsap.to(input, {
+            scale: 1.02,
+            duration: 0.2,
+            ease: "power2.out",
+          })
+        }
+        const handleBlur = () => {
+          gsap.to(input, {
+            scale: 1,
+            duration: 0.2,
+            ease: "power2.out",
+          })
+        }
+        input.addEventListener("focus", handleFocus)
+        input.addEventListener("blur", handleBlur)
+      })
+    }
+  }, [])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -50,19 +81,19 @@ export default function BookingPage() {
             <CheckCircle2 className="w-10 h-10 text-accent" />
           </div>
           <h1 className="font-serif text-3xl font-semibold text-foreground mb-4">
-            Appointment Request Received!
+            ¡Solicitud de Cita Recibida!
           </h1>
           <p className="text-muted-foreground mb-8">
-            Thank you for booking with Dr. Mitchell. Our team will contact you 
-            within 24 hours to confirm your appointment.
+            Gracias por reservar con la Dra. González. Nuestro equipo te contactará 
+            en las próximas 24 horas para confirmar tu cita.
           </p>
           <div className="space-y-3">
             <Button asChild className="w-full">
-              <Link href="/">Return to Homepage</Link>
+              <Link href="/">Volver al Inicio</Link>
             </Button>
             <Button variant="outline" asChild className="w-full bg-transparent">
               <a href="https://wa.me/1234567890" target="_blank" rel="noopener noreferrer">
-                Questions? Chat on WhatsApp
+                ¿Preguntas? Chatea por WhatsApp
               </a>
             </Button>
           </div>
@@ -81,7 +112,7 @@ export default function BookingPage() {
             className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
-            Back to Homepage
+            Volver al Inicio
           </Link>
         </div>
       </header>
@@ -90,21 +121,21 @@ export default function BookingPage() {
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-20">
             {/* Left Column - Info */}
-            <div>
+            <div ref={leftColumnRef}>
               <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-foreground mb-4 text-balance">
-                Book Your Appointment
+                Reserva tu Cita
               </h1>
               <p className="text-muted-foreground text-lg mb-8">
-                Take the first step towards better heart health. Fill out the form 
-                and we'll confirm your appointment within 24 hours.
+                Da el primer paso hacia una mejor salud mental. Completa el formulario 
+                y confirmaremos tu cita en las próximas 24 horas.
               </p>
 
               {/* Benefits */}
               <div className="space-y-4 mb-8">
                 {[
-                  { icon: Calendar, text: "Flexible scheduling to fit your life" },
-                  { icon: Clock, text: "Same-week appointments often available" },
-                  { icon: MapPin, text: "Three convenient locations" },
+                  { icon: Calendar, text: "Horarios flexibles que se adaptan a tu vida" },
+                  { icon: Clock, text: "Citas disponibles en la misma semana" },
+                  { icon: MapPin, text: "Tres ubicaciones convenientes" },
                 ].map((item) => (
                   <div key={item.text} className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
@@ -117,51 +148,51 @@ export default function BookingPage() {
 
               {/* Info Card */}
               <div className="bg-secondary/50 rounded-2xl p-6">
-                <h3 className="font-semibold text-foreground mb-3">What to Bring</h3>
+                <h3 className="font-semibold text-foreground mb-3">Qué Traer</h3>
                 <ul className="space-y-2 text-sm text-muted-foreground">
-                  <li>• Valid ID and insurance card</li>
-                  <li>• List of current medications</li>
-                  <li>• Previous cardiac test results (if any)</li>
-                  <li>• List of questions or concerns</li>
+                  <li>• Documento de identidad válido</li>
+                  <li>• Tarjeta de seguro (si aplica)</li>
+                  <li>• Informes psicológicos previos (si los tienes)</li>
+                  <li>• Lista de preguntas o preocupaciones</li>
                 </ul>
               </div>
             </div>
 
             {/* Right Column - Form */}
             <div className="bg-card rounded-2xl border border-border p-6 lg:p-8">
-              <form onSubmit={handleSubmit} className="space-y-6">
+              <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
                 {/* Personal Info */}
                 <div className="space-y-4">
-                  <h3 className="font-semibold text-foreground">Personal Information</h3>
+                  <h3 className="font-semibold text-foreground">Información Personal</h3>
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="firstName">First Name</Label>
-                      <Input id="firstName" placeholder="John" required />
+                      <Label htmlFor="firstName">Nombre</Label>
+                      <Input id="firstName" placeholder="María" required />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="lastName">Last Name</Label>
-                      <Input id="lastName" placeholder="Doe" required />
+                      <Label htmlFor="lastName">Apellidos</Label>
+                      <Input id="lastName" placeholder="García" required />
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
-                    <Input id="email" type="email" placeholder="john@example.com" required />
+                    <Label htmlFor="email">Correo Electrónico</Label>
+                    <Input id="email" type="email" placeholder="maria@ejemplo.com" required />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="phone">Phone Number</Label>
-                    <Input id="phone" type="tel" placeholder="(555) 123-4567" required />
+                    <Label htmlFor="phone">Teléfono</Label>
+                    <Input id="phone" type="tel" placeholder="+34 600 123 456" required />
                   </div>
                 </div>
 
                 {/* Appointment Details */}
                 <div className="space-y-4 pt-4 border-t border-border">
-                  <h3 className="font-semibold text-foreground">Appointment Details</h3>
+                  <h3 className="font-semibold text-foreground">Detalles de la Cita</h3>
                   
                   <div className="space-y-2">
-                    <Label htmlFor="location">Preferred Location</Label>
+                    <Label htmlFor="location">Ubicación Preferida</Label>
                     <Select required>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select a location" />
+                        <SelectValue placeholder="Selecciona una ubicación" />
                       </SelectTrigger>
                       <SelectContent>
                         {locations.map((loc) => (
@@ -177,10 +208,10 @@ export default function BookingPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="service">Type of Service</Label>
+                    <Label htmlFor="service">Tipo de Servicio</Label>
                     <Select required>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select a service" />
+                        <SelectValue placeholder="Selecciona un servicio" />
                       </SelectTrigger>
                       <SelectContent>
                         {services.map((service) => (
@@ -194,7 +225,7 @@ export default function BookingPage() {
 
                   <div className="grid sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="date">Preferred Date</Label>
+                      <Label htmlFor="date">Fecha Preferida</Label>
                       <Input 
                         id="date" 
                         type="date" 
@@ -205,10 +236,10 @@ export default function BookingPage() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="time">Preferred Time</Label>
+                      <Label htmlFor="time">Hora Preferida</Label>
                       <Select value={selectedTime} onValueChange={setSelectedTime} required>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select time" />
+                          <SelectValue placeholder="Selecciona una hora" />
                         </SelectTrigger>
                         <SelectContent>
                           {timeSlots.map((time) => (
@@ -224,24 +255,24 @@ export default function BookingPage() {
 
                 {/* Additional Info */}
                 <div className="space-y-4 pt-4 border-t border-border">
-                  <h3 className="font-semibold text-foreground">Additional Information</h3>
+                  <h3 className="font-semibold text-foreground">Información Adicional</h3>
                   <div className="space-y-2">
-                    <Label htmlFor="reason">Reason for Visit</Label>
+                    <Label htmlFor="reason">Motivo de la Consulta</Label>
                     <Textarea 
                       id="reason" 
-                      placeholder="Please briefly describe your symptoms or reason for the appointment..."
+                      placeholder="Por favor, describe brevemente tus síntomas o el motivo de la cita..."
                       rows={4}
                     />
                   </div>
                 </div>
 
                 <Button type="submit" size="lg" className="w-full">
-                  Request Appointment
+                  Solicitar Cita
                 </Button>
 
                 <p className="text-xs text-muted-foreground text-center">
-                  By submitting this form, you agree to our privacy policy. 
-                  Your information is secure and will only be used for appointment scheduling.
+                  Al enviar este formulario, aceptas nuestra política de privacidad. 
+                  Tu información es segura y solo se utilizará para programar citas.
                 </p>
               </form>
             </div>

@@ -6,10 +6,10 @@ import { Menu, X, Phone } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 const navigation = [
-  { name: "About", href: "#about" },
-  { name: "Services", href: "#services" },
-  { name: "Locations", href: "#locations" },
-  { name: "Book Appointment", href: "/book" },
+  { name: "Sobre Mí", href: "#about" },
+  { name: "Servicios", href: "#services" },
+  { name: "Ubicaciones", href: "#locations" },
+  { name: "Reservar Cita", href: "/book" },
 ]
 
 export function Header() {
@@ -21,10 +21,10 @@ export function Header() {
         <div className="flex lg:flex-1">
           <Link href="/" className="-m-1.5 p-1.5">
             <span className="font-serif text-xl font-semibold text-foreground">
-              Dr. Sarah Mitchell
+              Dra. María González
             </span>
             <span className="ml-2 text-xs text-muted-foreground hidden sm:inline">
-              MD, FACC
+              Psicóloga Clínica
             </span>
           </Link>
         </div>
@@ -35,7 +35,7 @@ export function Header() {
             className="-m-2.5 inline-flex items-center justify-center rounded-md p-2.5 text-foreground"
             onClick={() => setMobileMenuOpen(true)}
           >
-            <span className="sr-only">Open main menu</span>
+            <span className="sr-only">Abrir menú principal</span>
             <Menu className="h-6 w-6" aria-hidden="true" />
           </button>
         </div>
@@ -63,7 +63,7 @@ export function Header() {
             WhatsApp
           </a>
           <Button asChild>
-            <Link href="/book">Book Now</Link>
+            <Link href="/book">Reservar Ahora</Link>
           </Button>
         </div>
       </nav>
@@ -76,7 +76,7 @@ export function Header() {
             <div className="flex items-center justify-between">
               <Link href="/" className="-m-1.5 p-1.5">
                 <span className="font-serif text-xl font-semibold text-foreground">
-                  Dr. Sarah Mitchell
+                  Dra. María González
                 </span>
               </Link>
               <button
@@ -84,7 +84,7 @@ export function Header() {
                 className="-m-2.5 rounded-md p-2.5 text-foreground"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                <span className="sr-only">Close menu</span>
+                <span className="sr-only">Cerrar menú</span>
                 <X className="h-6 w-6" aria-hidden="true" />
               </button>
             </div>
@@ -110,10 +110,10 @@ export function Header() {
                     className="flex items-center gap-2 text-base font-medium text-accent"
                   >
                     <Phone className="h-5 w-5" />
-                    Contact via WhatsApp
+                    Contactar por WhatsApp
                   </a>
                   <Button asChild className="w-full">
-                    <Link href="/book">Book Appointment</Link>
+                    <Link href="/book">Reservar Cita</Link>
                   </Button>
                 </div>
               </div>
