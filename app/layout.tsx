@@ -2,7 +2,7 @@ import React from "react"
 import type { Metadata } from 'next'
 import { Inter, Playfair_Display } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
-import { LenisProvider } from '@/components/lenis-provider'
+import { ScrollProvider } from '@/components/scroll-provider'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import './globals.css'
 
@@ -42,9 +42,9 @@ export default function RootLayout({
       <body className={`font-sans antialiased w-full`}>
         <SidebarProvider>
           <div className="w-full flex-1">
-            <LenisProvider>
+            <ScrollProvider>
               {children}
-            </LenisProvider>
+            </ScrollProvider>
           </div>
         </SidebarProvider>
         <Analytics />
