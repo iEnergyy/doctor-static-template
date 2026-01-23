@@ -12,22 +12,8 @@ const _playfair = Playfair_Display({ subsets: ["latin"] });
 export const metadata: Metadata = {
   title: 'Dra. María González | Psicóloga Clínica Certificada',
   description: 'Atención psicológica experta con un toque personal. Reserva tu cita con la Dra. María González, psicóloga clínica con más de 15 años de experiencia en terapia individual, de pareja y familiar.',
-  generator: 'v0.app',
   icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
+    icon: '/icon.svg',
     apple: '/apple-icon.png',
   },
 }
