@@ -8,9 +8,9 @@ import { WhatsAppButton } from "@/components/whatsapp-button"
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="w-full bg-background">
       <Header />
-      <main>
+      <main className="w-full">
         <Hero />
         <About />
         <Services />

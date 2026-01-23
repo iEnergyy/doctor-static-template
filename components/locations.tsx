@@ -66,7 +66,7 @@ export function Locations() {
   }, [])
 
   return (
-    <section ref={sectionRef} id="locations" className="py-20 lg:py-32 bg-secondary/30">
+    <section ref={sectionRef} id="locations" className="pt-20 lg:pt-32 pb-12 lg:pb-16 bg-secondary/30">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         {/* Header */}
         <div ref={headerRef} className="max-w-2xl mx-auto text-center mb-16">

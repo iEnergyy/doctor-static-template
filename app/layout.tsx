@@ -38,12 +38,14 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="es">
-      <body className={`font-sans antialiased`}>
+    <html lang="es" className="w-full">
+      <body className={`font-sans antialiased w-full`}>
         <SidebarProvider>
-          <LenisProvider>
-            {children}
-          </LenisProvider>
+          <div className="w-full flex-1">
+            <LenisProvider>
+              {children}
+            </LenisProvider>
+          </div>
         </SidebarProvider>
         <Analytics />
       </body>
