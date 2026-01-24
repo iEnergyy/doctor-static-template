@@ -1,6 +1,5 @@
 "use client"
 
-import React from "react"
 import { useState, useEffect, useRef } from "react"
 import Link from "next/link"
 import { ArrowLeft, Calendar, Clock, MapPin, CheckCircle2 } from "lucide-react"
@@ -9,7 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { fadeIn, staggerFadeIn } from "@/lib/animations"
+import { fadeIn, textReveal, magneticButton } from "@/lib/animations"
 import { gsap } from "gsap"
 
 const locations = [
@@ -39,33 +38,78 @@ export default function BookingPage() {
   const [selectedTime, setSelectedTime] = useState("")
   const leftColumnRef = useRef<HTMLDivElement>(null)
   const formRef = useRef<HTMLFormElement>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
+  const submitButtonRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
+    // Title text reveal
+    if (titleRef.current) {
+      textReveal(titleRef.current, { splitType: "words", direction: "up" })
+    }
+
     fadeIn(leftColumnRef.current, { delay: 0.2, y: 30 })
     fadeIn(formRef.current, { delay: 0.4, y: 30 })
 
-    // Add focus animations to form fields
-    const inputs = formRef.current?.querySelectorAll("input, textarea, select")
+    // Enhanced focus animations to form fields
+    const inputs = formRef.current?.querySelectorAll("input, textarea")
     if (inputs) {
       inputs.forEach((input) => {
+        const inputEl = input as HTMLElement
+        const label = inputEl.previousElementSibling as HTMLElement
+        
         const handleFocus = () => {
-          gsap.to(input, {
+          gsap.to(inputEl, {
             scale: 1.02,
-            duration: 0.2,
+            borderColor: "var(--primary)",
+            duration: 0.3,
             ease: "power2.out",
           })
+          if (label) {
+            gsap.to(label, {
+              color: "var(--primary)",
+              y: -2,
+              duration: 0.3,
+              ease: "power2.out",
+            })
+          }
         }
         const handleBlur = () => {
-          gsap.to(input, {
+          gsap.to(inputEl, {
             scale: 1,
-            duration: 0.2,
+            borderColor: "var(--border)",
+            duration: 0.3,
             ease: "power2.out",
           })
+          if (label) {
+            gsap.to(label, {
+              color: "var(--muted-foreground)",
+              y: 0,
+              duration: 0.3,
+              ease: "power2.out",
+            })
+          }
         }
-        input.addEventListener("focus", handleFocus)
-        input.addEventListener("blur", handleBlur)
+        inputEl.addEventListener("focus", handleFocus)
+        inputEl.addEventListener("blur", handleBlur)
       })
     }
+
+    // Magnetic submit button
+    if (submitButtonRef.current) {
+      magneticButton(submitButtonRef.current)
+    }
+
+    // Benefit icons animation
+    const benefitIcons = leftColumnRef.current?.querySelectorAll("svg")
+    benefitIcons?.forEach((icon, index) => {
+      gsap.from(icon, {
+        scale: 0,
+        rotation: -180,
+        duration: 0.6,
+        delay: 0.5 + index * 0.1,
+        ease: "back.out(1.7)",
+      })
+    })
   }, [])
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -77,8 +121,9 @@ export default function BookingPage() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center px-6">
         <div className="max-w-md w-full text-center">
-          <div className="w-20 h-20 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-6">
-            <CheckCircle2 className="w-10 h-10 text-accent" />
+          <div className="w-20 h-20 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-6 relative">
+            <CheckCircle2 className="w-10 h-10 text-accent relative z-10" />
+            <div className="absolute inset-0 bg-accent/20 rounded-full animate-ping" />
           </div>
           <h1 className="font-serif text-3xl font-semibold text-foreground mb-4">
             ¡Solicitud de Cita Recibida!
@@ -122,7 +167,7 @@ export default function BookingPage() {
           <div className="grid lg:grid-cols-2 gap-12 lg:gap-20">
             {/* Left Column - Info */}
             <div ref={leftColumnRef}>
-              <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-foreground mb-4 text-balance">
+              <h1 ref={titleRef} className="font-serif text-3xl sm:text-4xl font-semibold text-foreground mb-4 text-balance">
                 Reserva tu Cita
               </h1>
               <p className="text-muted-foreground text-lg mb-8">
@@ -266,8 +311,9 @@ export default function BookingPage() {
                   </div>
                 </div>
 
-                <Button type="submit" size="lg" className="w-full">
-                  Solicitar Cita
+                <Button ref={submitButtonRef} type="submit" size="lg" className="w-full relative overflow-hidden group">
+                  <span className="absolute inset-0 bg-gradient-to-r from-primary to-accent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  <span className="relative z-10">Solicitar Cita</span>
                 </Button>
 
                 <p className="text-xs text-muted-foreground text-center">

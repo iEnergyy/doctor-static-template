@@ -2,7 +2,9 @@
 
 import { useEffect, useRef } from "react"
 import { CheckCircle2 } from "lucide-react"
-import { fadeInOnScroll, slideInLeft, slideInRight, staggerFadeInOnScroll } from "@/lib/animations"
+import { fadeInOnScroll, slideInLeft, slideInRight, staggerFadeInOnScroll, textReveal, imageReveal, magneticButton } from "@/lib/animations"
+import { gsap } from "gsap"
+import { ScrollTrigger } from "gsap/ScrollTrigger"
 
 const credentials = [
   "Universidad Complutense de Madrid - Licenciatura en Psicología",
@@ -28,13 +30,101 @@ export function About() {
   const credentialsRef = useRef<HTMLUListElement>(null)
   const specializationsRef = useRef<HTMLDivElement>(null)
 
+  const titleRef = useRef<HTMLHeadingElement>(null)
+  const quoteRef = useRef<HTMLBlockquoteElement>(null)
+
   useEffect(() => {
     if (!sectionRef.current) return
 
+    // Text reveal for title
+    if (titleRef.current) {
+      textReveal(titleRef.current, { splitType: "words", direction: "up" })
+    }
+
     fadeInOnScroll(leftColumnRef.current, { y: 50 })
     fadeInOnScroll(rightColumnRef.current, { y: 50, delay: 0.2 })
+    
+    // Animated credentials with icon rotation
+    const credentials = credentialsRef.current?.children
+    if (credentials) {
+      Array.from(credentials).forEach((cred, index) => {
+        const icon = cred.querySelector("svg")
+        if (icon) {
+          ScrollTrigger.create({
+            trigger: cred as HTMLElement,
+            start: "top 80%",
+            onEnter: () => {
+              gsap.fromTo(icon,
+                { rotation: -180, scale: 0 },
+                { 
+                  rotation: 0, 
+                  scale: 1, 
+                  duration: 0.6, 
+                  delay: index * 0.1,
+                  ease: "back.out(1.7)" 
+                }
+              )
+            },
+          })
+        }
+      })
+    }
+    
     staggerFadeInOnScroll(credentialsRef.current?.children, { stagger: 0.1, y: 20 })
+    
+    // Specialization cards with scale animation
+    const specs = specializationsRef.current?.children
+    if (specs) {
+      Array.from(specs).forEach((spec) => {
+        const specEl = spec as HTMLElement
+        specEl.addEventListener("mouseenter", () => {
+          gsap.to(specEl, {
+            scale: 1.05,
+            y: -5,
+            duration: 0.3,
+            ease: "power2.out",
+          })
+        })
+        specEl.addEventListener("mouseleave", () => {
+          gsap.to(specEl, {
+            scale: 1,
+            y: 0,
+            duration: 0.3,
+            ease: "power2.out",
+          })
+        })
+      })
+    }
+    
     staggerFadeInOnScroll(specializationsRef.current?.children, { stagger: 0.1, y: 20 })
+    
+    // Quote animation
+    if (quoteRef.current) {
+      gsap.fromTo(quoteRef.current,
+        { opacity: 0, x: -30 },
+        {
+          opacity: 1,
+          x: 0,
+          duration: 1,
+          scrollTrigger: {
+            trigger: quoteRef.current,
+            start: "top 80%",
+            toggleActions: "play none none none",
+          },
+        }
+      )
+    }
+
+    // Parallax effect on background
+    gsap.to(sectionRef.current, {
+      backgroundPosition: "50% 100%",
+      scrollTrigger: {
+        trigger: sectionRef.current,
+        start: "top bottom",
+        end: "bottom top",
+        scrub: true,
+      },
+    })
   }, [])
 
   return (
@@ -46,7 +136,7 @@ export function About() {
             <p className="text-sm font-medium text-primary uppercase tracking-wider mb-4">
               Sobre la Dra. González
             </p>
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-foreground mb-6 text-balance">
+            <h2 ref={titleRef} className="font-serif text-3xl sm:text-4xl font-semibold text-foreground mb-6 text-balance">
               Dedicada a la Excelencia en el Cuidado de la Salud Mental
             </h2>
             <div className="space-y-4 text-muted-foreground leading-relaxed">
@@ -100,12 +190,13 @@ export function About() {
               </div>
 
               {/* Quote */}
-              <blockquote className="mt-8 border-l-4 border-primary pl-6">
-                <p className="text-foreground italic leading-relaxed">
+              <blockquote ref={quoteRef} className="mt-8 border-l-4 border-primary pl-6 relative">
+                <div className="absolute -left-1 top-0 bottom-0 w-1 bg-gradient-to-b from-primary to-accent opacity-50" />
+                <p className="text-foreground italic leading-relaxed text-lg">
                   "Cada persona tiene una historia única. Mi trabajo es escuchar, comprender y ayudar 
                   a escribir el próximo capítulo más saludable posible."
                 </p>
-                <footer className="mt-3 text-sm text-muted-foreground">
+                <footer className="mt-3 text-sm text-muted-foreground font-medium">
                   — Dra. María González
                 </footer>
               </blockquote>

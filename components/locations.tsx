@@ -4,7 +4,9 @@ import { useEffect, useRef } from "react"
 import { MapPin, Phone, Clock, ExternalLink } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
-import { fadeInOnScroll, staggerFadeInOnScroll, parallax } from "@/lib/animations"
+import { fadeInOnScroll, staggerFadeInOnScroll, parallax, cardFlip3D, textReveal, magneticButton } from "@/lib/animations"
+import { gsap } from "gsap"
+import { ScrollTrigger } from "gsap/ScrollTrigger"
 
 const locations = [
   {
@@ -42,18 +44,29 @@ export function Locations() {
   const locationsRef = useRef<HTMLDivElement>(null)
   const ctaRef = useRef<HTMLDivElement>(null)
 
+  const titleRef = useRef<HTMLHeadingElement>(null)
+
   useEffect(() => {
     if (!sectionRef.current) return
 
-    fadeInOnScroll(headerRef.current, { y: 50 })
-    staggerFadeInOnScroll(locationsRef.current?.children, { stagger: 0.15, y: 50 })
-    fadeInOnScroll(ctaRef.current, { y: 30 })
+    // Text reveal for title
+    if (titleRef.current) {
+      textReveal(titleRef.current, { splitType: "words", direction: "up" })
+    }
 
-    // Add parallax effect to location cards
+    fadeInOnScroll(headerRef.current, { y: 50 })
+    
+    // Advanced card animations
     const cards = locationsRef.current?.children
     if (cards) {
       Array.from(cards).forEach((card, index) => {
-        const mapElement = (card as HTMLElement).querySelector(".map-container")
+        const cardElement = card as HTMLElement
+        
+        // 3D flip effect
+        cardFlip3D(cardElement)
+        
+        // Map parallax
+        const mapElement = cardElement.querySelector(".map-container")
         if (mapElement) {
           parallax(mapElement, {
             speed: -20 - index * 5,
@@ -61,8 +74,53 @@ export function Locations() {
             end: "bottom top",
           })
         }
+
+        // Icon animations
+        const icons = cardElement.querySelectorAll("svg")
+        icons.forEach((icon) => {
+          cardElement.addEventListener("mouseenter", () => {
+            gsap.to(icon, {
+              rotation: 360,
+              scale: 1.2,
+              duration: 0.5,
+              ease: "back.out(1.7)",
+            })
+          })
+          cardElement.addEventListener("mouseleave", () => {
+            gsap.to(icon, {
+              rotation: 0,
+              scale: 1,
+              duration: 0.3,
+              ease: "power2.out",
+            })
+          })
+        })
+
+        // Feature tags animation
+        const tags = cardElement.querySelectorAll("span")
+        cardElement.addEventListener("mouseenter", () => {
+          gsap.fromTo(tags,
+            { scale: 0.8, opacity: 0.7 },
+            {
+              scale: 1,
+              opacity: 1,
+              duration: 0.3,
+              stagger: 0.05,
+              ease: "back.out(1.7)",
+            }
+          )
+        })
       })
     }
+    
+    staggerFadeInOnScroll(locationsRef.current?.children, { stagger: 0.15, y: 50 })
+    fadeInOnScroll(ctaRef.current, { y: 30 })
+
+    // Magnetic buttons in CTA
+    const ctaButtons = ctaRef.current?.querySelectorAll("a, button")
+    ctaButtons?.forEach((btn) => {
+      magneticButton(btn as HTMLElement)
+    })
   }, [])
 
   return (
@@ -73,7 +131,7 @@ export function Locations() {
           <p className="text-sm font-medium text-primary uppercase tracking-wider mb-4">
             Nuestras Ubicaciones
           </p>
-          <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-foreground mb-6 text-balance">
+          <h2 ref={titleRef} className="font-serif text-3xl sm:text-4xl font-semibold text-foreground mb-6 text-balance">
             Ubicaciones Convenientes en Madrid
           </h2>
           <p className="text-muted-foreground leading-relaxed">
@@ -87,14 +145,14 @@ export function Locations() {
           {locations.map((location) => (
             <div
               key={location.name}
-              className="bg-card rounded-2xl border border-border overflow-hidden hover:shadow-lg transition-shadow"
+              className="bg-card rounded-2xl border border-border overflow-hidden hover:shadow-2xl transition-all duration-300 transform-gpu perspective-1000 group"
             >
               {/* Map placeholder */}
-              <div className="map-container h-40 bg-secondary relative overflow-hidden">
+              <div className="map-container h-40 bg-secondary relative overflow-hidden group-hover:bg-gradient-to-br from-primary/10 to-accent/10 transition-colors duration-300">
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="text-center">
-                    <MapPin className="w-10 h-10 text-primary/40 mx-auto mb-2" />
-                    <p className="text-xs text-muted-foreground">Vista Previa del Mapa</p>
+                    <MapPin className="w-10 h-10 text-primary/40 mx-auto mb-2 group-hover:text-primary/60 transition-colors duration-300" />
+                    <p className="text-xs text-muted-foreground group-hover:text-foreground transition-colors duration-300">Vista Previa del Mapa</p>
                   </div>
                 </div>
                 <a
@@ -163,13 +221,17 @@ export function Locations() {
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-4 lg:justify-end">
-              <Button variant="outline" asChild>
-                <a href="https://wa.me/1234567890" target="_blank" rel="noopener noreferrer">
-                  Chatear por WhatsApp
+              <Button variant="outline" asChild className="relative overflow-hidden group">
+                <a href="https://wa.me/1234567890" target="_blank" rel="noopener noreferrer" className="relative z-10">
+                  <span className="absolute inset-0 bg-secondary opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  <span className="relative z-10">Chatear por WhatsApp</span>
                 </a>
               </Button>
-              <Button asChild>
-                <Link href="/book">Reservar Cita</Link>
+              <Button asChild className="relative overflow-hidden group">
+                <Link href="/book" className="relative z-10">
+                  <span className="absolute inset-0 bg-gradient-to-r from-primary to-accent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  <span className="relative z-10">Reservar Cita</span>
+                </Link>
               </Button>
             </div>
           </div>

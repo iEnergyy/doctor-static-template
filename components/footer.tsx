@@ -1,5 +1,10 @@
+"use client"
+
+import { useEffect, useRef } from "react"
 import Link from "next/link"
 import { Brain, Phone, Mail, MapPin } from "lucide-react"
+import { fadeInOnScroll, staggerFadeInOnScroll } from "@/lib/animations"
+import { gsap } from "gsap"
 
 const quickLinks = [
   { name: "Sobre Mí", href: "#about" },
@@ -16,15 +21,68 @@ const services = [
 ]
 
 export function Footer() {
+  const footerRef = useRef<HTMLElement>(null)
+  const columnsRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!footerRef.current) return
+
+    fadeInOnScroll(footerRef.current, { y: 30 })
+    staggerFadeInOnScroll(columnsRef.current?.children, { stagger: 0.1, y: 20 })
+
+    // Animate links on hover
+    const links = footerRef.current.querySelectorAll("a")
+    links.forEach((link) => {
+      link.addEventListener("mouseenter", () => {
+        gsap.to(link, {
+          x: 5,
+          duration: 0.3,
+          ease: "power2.out",
+        })
+      })
+      link.addEventListener("mouseleave", () => {
+        gsap.to(link, {
+          x: 0,
+          duration: 0.3,
+          ease: "power2.out",
+        })
+      })
+    })
+
+    // Icon animations
+    const icons = footerRef.current.querySelectorAll("svg")
+    icons.forEach((icon) => {
+      icon.addEventListener("mouseenter", () => {
+        gsap.to(icon, {
+          rotation: 360,
+          scale: 1.2,
+          duration: 0.5,
+          ease: "back.out(1.7)",
+        })
+      })
+      icon.addEventListener("mouseleave", () => {
+        gsap.to(icon, {
+          rotation: 0,
+          scale: 1,
+          duration: 0.3,
+          ease: "power2.out",
+        })
+      })
+    })
+  }, [])
+
   return (
-    <footer className="bg-foreground text-background py-16">
+    <footer ref={footerRef} className="bg-foreground text-background py-16 relative overflow-hidden">
+      {/* Animated background gradient */}
+      <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-accent/10 to-transparent opacity-50" />
+      <div className="relative z-10">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-12">
+        <div ref={columnsRef} className="grid md:grid-cols-2 lg:grid-cols-4 gap-12">
           {/* Brand */}
           <div>
-            <Link href="/" className="inline-flex items-center gap-2 mb-4">
-              <Brain className="h-6 w-6 text-accent" />
-              <span className="font-serif text-xl font-semibold">Dra. María González</span>
+            <Link href="/" className="inline-flex items-center gap-2 mb-4 group">
+              <Brain className="h-6 w-6 text-accent group-hover:scale-110 transition-transform duration-300" />
+              <span className="font-serif text-xl font-semibold group-hover:text-accent transition-colors duration-300">Dra. María González</span>
             </Link>
             <p className="text-background/70 text-sm leading-relaxed">
               Psicóloga clínica certificada dedicada a brindar atención psicológica excepcional 
@@ -94,6 +152,7 @@ export function Footer() {
             </Link>
           </div>
         </div>
+      </div>
       </div>
     </footer>
   )
